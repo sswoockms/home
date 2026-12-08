@@ -2,14 +2,12 @@
   'use strict';
 
   var SKIP = { admin: 1, remote: 1 };
-  var ENC_INLINE = 16 * 1024;
   var SAVE_LIMIT = 60 * 1024;
-  var ORDER = ['title', 'home', 'logo', 'illust', 'menu', 'owner', 'works', 'oc', 'pair', 'log', 'guest',
-               'calendar', 'music', 'colors', 'bgImage', 'mobileWidth'];
+  var ORDER = ['title', 'home', 'logo', 'illust', 'menu', 'owner', 'works', 'guest', 'music', 'colors', 'bgImage', 'mobileWidth'];
   var TAB_NAME = {
     title: '탭 제목', home: '메인 소개', logo: '로고', illust: '메인 일러스트', menu: '메뉴',
-    works: 'Works', oc: 'Oc', pair: 'Pair', owner: 'Owner', guest: 'Guest 안내', log: 'Log',
-    music: '음악', calendar: '캘린더', colors: '색상', bgImage: '바탕 이미지', mobileWidth: '모바일 기준'
+    works: 'Works', owner: 'Owner', guest: 'Guest 안내',
+    music: '음악', colors: '색상', bgImage: '바탕 이미지', mobileWidth: '모바일 기준'
   };
   var LABEL = {
     title: '제목', subtitle: '부제목', intro: '안내 글', text: '글', name: '이름', en: '영문 이름',
@@ -31,8 +29,8 @@
   var S = window.SITE || {};
   var st = { admin: null, ready: false, draft: null, dirty: false, tab: null, root: null, view: 'site', busy: false,
              preview: window.innerWidth >= 1000, pvMobile: false, pvFrame: null, pvBody: null, pvRoute: '', pvTimer: null, pvN: 0 };
-  var TAB_ROUTE = { home: '', logo: '', illust: '', menu: '', title: '', works: 'works', oc: 'oc', pair: 'pair',
-                    owner: 'owner', guest: 'guest', log: 'log', calendar: 'calendar', __gb: 'guest' };
+  var TAB_ROUTE = { home: '', logo: '', illust: '', menu: '', title: '', works: 'works',
+                    owner: 'owner', guest: 'guest', __gb: 'guest' };
 
   function $(sel, el) { return (el || document).querySelector(sel); }
   function h(tag, attrs, kids) {
@@ -100,11 +98,7 @@
   function previewPane() {
     var base = location.href.split('#')[0].split('?')[0];
     var pane = h('div', { class: 'oha-pv' });
-    var routes = [['', '메인'], ['owner', 'Owner'], ['owner/playlist', 'Owner · Playlist'], ['works', 'Works'], ['oc', 'Oc 목록'], ['pair', 'Pair 목록'], ['log', 'Log 목록'], ['guest', 'Guest'], ['calendar', 'Calendar']];
-    var oc = (st.draft.oc && st.draft.oc.list) || [], pr = (st.draft.pair && st.draft.pair.list) || [];
-    oc.forEach(function (c) { if (c.id) routes.push(['oc/' + c.id, 'Oc · ' + (c.name || c.id)]); });
-    pr.forEach(function (p) { if (p.id) routes.push(['pair/' + p.id, 'Pair · ' + (p.name || p.id)]); });
-    ((st.draft.log && st.draft.log.list) || []).forEach(function (g) { if (g.id) routes.push(['log/' + g.id, 'Log · ' + (g.title || g.id)]); });
+    var routes = [['', '메인'], ['owner', 'Owner'], ['works', 'Works'], ['guest', 'Guest']];
     var sel = h('select', { id: 'oha-route', class: 'oha-in', style: 'width:auto;flex:1;min-width:0' },
       routes.map(function (r) { return h('option', { value: r[0], text: r[1] }); }));
     sel.value = st.pvRoute;
@@ -259,171 +253,18 @@
   function secBlock(title, en, extra) {
     var o = { title: title, en: en }; Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; }); return o;
   }
-  var LOG_TPL = {
-    title: '시나리오 이름', date: '', system: 'CoC 7th', gm: '', players: '', desc: '', link: '', embed: '',
-    speakers: { '캐릭터 이름': { image: '' }, 'GM': { image: '' } },
-    raw: '# 1장. 시작\n캐릭터 이름: 대사가 들어갑니다.\n> 듣기 판정 (1D100<=50) → 32 성공\nGM: 안쪽에서 발소리가 들립니다.'
-  };
-  var T_PROFILE = { name: '프로필', sections: [
-    secBlock('기본 정보', 'INFORMATION', { rows: [['나이', ''], ['키', ''], ['생일', ''], ['좋아하는 것', ''], ['싫어하는 것', '']] }),
-    secBlock('성격', 'CHARACTER', { text: '' }), secBlock('배경', 'BACKGROUND', { text: '' })] };
   var T_GALLERY = { name: '갤러리', sections: [{ title: '', en: '', columns: 3, images: [{ image: '', caption: '' }] }] };
-  var T_TIMELINE = { name: '타임라인', timelines: [{ name: '본편', desc: '', events: [
-    { date: '', title: '첫 만남', text: '', size: 3 }, { date: '', title: '사건 이름', text: '', size: 2 }] }] };
-  var T_LOG = { name: '로그', logs: [LOG_TPL] };
 
   function templatesFor(key) {
-    var area = st.tab;
-    if (key === 'standing') return [
-      { name: '의상 / 표정 버전', desc: '이미지만 바꿔서 왼쪽 버튼으로 전환', value: { label: '의상', image: '', thumb: '' } },
-      { name: 'AU 버전', desc: '다른 색 · 소개 · 탭까지 따로 적는 버전', value: {
-        label: 'AU', image: '', thumb: '', color: '', tag: 'AU', subtitle: '', desc: '',
-        badge: { image: '', title: 'AU 진영', sub: '', size: 160 },
-        tabs: [{ name: 'AU 설정', sections: [secBlock('세계관', 'WORLD', { text: '' }), secBlock('성격', 'CHARACTER', { text: '' })] }] } },
-      { name: '성장 버전', desc: '능력치와 본문 일부를 바꾼 버전', value: {
-        label: '성장', image: '', thumb: '', tag: '성장 후', subtitle: '',
-        stats: [{ name: '근력', value: 50 }, { name: '민첩', value: 50 }, { name: '지능', value: 50 }, { name: '매력', value: 50 }, { name: '운', value: 50 }],
-        tabs: [clone(T_PROFILE)] } }
+    if (key === 'tabs') return [
+      { name: '글 탭', desc: '제목과 글 덩어리', value: { name: '소개', sections: [secBlock('소개', 'ABOUT', { text: '' })] } },
+      { name: '정보 표 탭', desc: '항목 / 내용 표', value: { name: '정보', sections: [secBlock('정보', 'INFORMATION', { rows: [['', '']] })] } },
+      { name: '갤러리 탭', desc: '이미지 모음', value: clone(T_GALLERY) }
     ];
-    if (key === 'standings') return [
-      { name: '기본 스탠딩', desc: '', value: { label: '기본', image: '' } },
-      { name: 'AU', desc: '뒤 필기체 글자와 색도 바꾸는 버전', value: { label: 'AU', image: '', script: 'AU Name', color: '' } },
-      { name: '성장', desc: '크기를 다르게', value: { label: '성장', image: '', size: 900 } },
-      { name: '표정 차분', desc: '', value: { label: '표정 차분', image: '' } }
-    ];
-    if (key === 'tabs') {
-      var base = [
-        { name: '프로필 탭', desc: '기본 정보 표 + 성격 + 배경', value: clone(T_PROFILE) },
-        { name: '관계 탭 (자동)', desc: '페어 / 같은 진영을 자동으로 보여줘요', value: { name: '관계', auto: true, sections: [] } },
-        { name: '비밀설정 탭', desc: '', value: { name: '비밀설정', sections: [secBlock('비밀설정', 'SECRET', { text: '' })] } },
-        { name: '갤러리 탭', desc: '이미지 · 커미션 백업', value: clone(T_GALLERY) }
-      ];
-      if (area === 'pair') base.push(
-        { name: '타임라인 탭', desc: '가로 타임라인 (본편 / AU 여러 개 가능)', value: clone(T_TIMELINE) },
-        { name: 'TRPG 로그 탭', desc: '세션별 로그 백업 (말풍선)', value: clone(T_LOG) });
-      return base;
-    }
-    if (key === 'timelines') return [
-      { name: '본편 타임라인', desc: '', value: { name: '본편', desc: '', events: [{ date: '', title: '', text: '', size: 2 }] } },
-      { name: 'AU 타임라인', desc: '', value: { name: 'AU', desc: '', events: [{ date: '', title: '', text: '', size: 2 }] } }
-    ];
-    if (key === 'logs') return [{ name: 'TRPG 로그 한 세션', desc: '말풍선 / 장면 / 판정을 붙여 넣는 형식', value: clone(LOG_TPL) }];
-    if (key === 'stats') return [{ name: '능력치 막대', desc: '0 ~ 100', value: { name: '', value: 50 } }];
-    if (key === 'members') {
-      var ocs = (st.draft.oc && st.draft.oc.list) || [];
-      var out = ocs.map(function (c) { return { name: '내 OC : ' + (c.name || c.id), desc: 'id = ' + c.id + ' (OC 와 자동 연동)', value: c.id }; });
-      out.push({ name: '상대 오너 캐릭터', desc: '내 OC 목록에 없는 캐릭터', value: { name: '', en: '', thumb: '', link: '' } });
-      return out;
-    }
-    if (key === 'list' && area === 'oc') return [{ name: '새 캐릭터', desc: '프로필 · 관계 · 갤러리 탭 포함', value: {
-      id: '', name: '', en: '', tag: '', subtitle: '', desc: '', thumb: '', standingSize: 920, color: '',
-      standing: [{ label: '기본', image: '', thumb: '' }], stats: [], faction: '',
-      badge: { image: '', title: '', sub: '', size: 160 },
-      tabs: [clone(T_PROFILE), { name: '관계', auto: true, sections: [] }, clone(T_GALLERY)] } }];
-    if (key === 'list' && area === 'pair') return [{ name: '새 페어', desc: '멤버는 OC id 로 연결', value: {
-      id: '', name: '', en: '', thumb: '', relation: '', color: '', members: [], portraits: [],
-      standings: [{ label: '기본', image: '' }], script: '', desc: '',
-      stamp: { title: '', text: '' }, date: { big: '', sub: '', small: '' }, tabs: [clone(T_GALLERY)] } }];
-    if (key === 'list' && area === 'log') return [{ name: '새 로그', desc: '미리보기 카드 + 캐릭터 + 본문', value: {
-      id: '', title: '', date: '', system: '', desc: '', image: '', tags: [],
-      cast: [{ role: 'GM', name: '', player: '', image: '', oc: '' }, { role: 'PL', name: '', player: '', image: '', oc: '' }],
-      raw: '' } }];
-    if (key === 'list' && area === 'owner') return [{ name: '새 세션', desc: '룰 · 제목 · 유형 · 상태', value: {
-      title: '', rule: '', role: 'PL', note: '', count: '', status: '완주', date: '', people: '', memo: '' } }];
-    if (key === 'cast') {
-      var mine =((st.draft.oc && st.draft.oc.list) || []).map(function (c) {
-        return { name: '내 OC : ' + (c.name || c.id), desc: '굵은 테두리 + 누르면 OC 화면으로', value: { role: 'PL', name: '', player: '', image: '', oc: c.id } };
-      });
-      return mine.concat([
-        { name: 'GM', desc: '', value: { role: 'GM', name: '', player: '', image: '', oc: '' } },
-        { name: '다른 PL 캐릭터', desc: '', value: { role: 'PL', name: '', player: '', image: '', oc: '' } }]);
-    }
     return [];
   }
 
-  function lockPanel(obj, redraw) {
-    var box = h('div', { class: 'oha-group' }, [h('div', { class: 'oha-gt', text: '로그 본문 잠금' })]);
-    var pw = h('input', { class: 'oha-in', type: 'text', placeholder: '비밀번호', autocomplete: 'off', style: 'max-width:220px' });
-    var bad = function (e) { toast(e && e.message ? e.message : '비밀번호가 올바르지 않아요.', true); };
-    if (obj.enc || obj.encSrc) {
-      box.appendChild(h('p', { class: 'oha-note', text: obj.enc
-        ? '잠긴 로그예요 (약 ' + Math.ceil(obj.enc.data.length / 1024) + 'KB). 내용을 고치려면 비밀번호로 열어 주세요.'
-        : '잠긴 로그예요 (본문은 별도 파일: ' + obj.encSrc + '). 내용을 고치려면 비밀번호로 열어 주세요.' }));
-      var open = h('button', { class: 'oha-btn', type: 'button', text: '비밀번호로 열기' });
-      open.onclick = function () {
-        if (!pw.value) return toast('비밀번호를 적어 주세요.', true);
-        var got = obj.enc ? Promise.resolve(obj.enc) : fetch(obj.encSrc).then(function (r) {
-          if (!r.ok) throw new Error('로그 파일을 불러오지 못했어요.');
-          return r.json();
-        });
-        got.then(function (enc) {
-          return window.LOCK.decrypt(enc, pw.value).then(function (text) {
-            var data = JSON.parse(text);
-            obj.raw = data.raw || ''; if (data.html) obj.html = data.html;
-            delete obj.enc; delete obj.encSrc; touch(); redraw();
-            toast('열었어요. 고친 뒤 다시 잠가 주세요.');
-          }, function () { bad(); });
-        }, bad);
-      };
-      var drop = h('button', { class: 'oha-btn is-bad', type: 'button', text: '잠긴 내용 지우기' });
-      drop.onclick = function () {
-        if (!confirm('잠긴 로그 내용을 지울까요? 되돌릴 수 없어요.')) return;
-        delete obj.enc; delete obj.encSrc; touch(); redraw();
-      };
-      box.appendChild(h('div', { class: 'oha-img' }, [pw, open, drop]));
-      return box;
-    }
-    box.appendChild(h('p', { class: 'oha-note', text: '위의 "로그 글" 칸에 내용을 적거나 html 로그 파일을 불러온 뒤, 비밀번호를 정해 잠글 수 있어요. 비밀번호는 어디에도 저장되지 않으니 따로 기억해 두세요.' }));
-    var file = h('input', { type: 'file', accept: '.html,.htm,.txt', hidden: 'hidden' });
-    var pick = h('button', { class: 'oha-btn', type: 'button', text: obj.html ? 'html 로그 바꾸기' : 'html 로그 불러오기' });
-    pick.onclick = function () { file.click(); };
-    file.onchange = function () {
-      var f = file.files[0]; if (!f) return;
-      var rd = new FileReader();
-      rd.onload = function () { obj.html = String(rd.result || ''); touch(); redraw(); toast('불러왔어요.'); };
-      rd.readAsText(f);
-    };
-    var row = [pick, file];
-    if (obj.html) {
-      var clr = h('button', { class: 'oha-btn is-bad', type: 'button', text: 'html 로그 빼기' });
-      clr.onclick = function () { delete obj.html; touch(); redraw(); };
-      row.push(h('span', { class: 'oha-note', text: 'html 로그 약 ' + Math.ceil(obj.html.length / 1024) + 'KB' }), clr);
-    }
-    box.appendChild(h('div', { class: 'oha-img' }, row));
-    var lock = h('button', { class: 'oha-btn is-main', type: 'button', text: '이 로그 잠그기' });
-    lock.onclick = function () {
-      if (!pw.value) return toast('비밀번호를 적어 주세요.', true);
-      if (!obj.raw && !obj.html) return toast('잠글 내용이 없어요.', true);
-      if (!window.LOCK || !window.crypto || !crypto.subtle) return toast('이 브라우저에서는 잠글 수 없어요.', true);
-      lock.disabled = true;
-      lock.textContent = '잠그는 중…';
-      window.LOCK.encrypt(JSON.stringify({ raw: obj.raw || '', html: obj.html || '' }), pw.value).then(function (enc) {
-        var body = JSON.stringify(enc);
-        if (body.length <= ENC_INLINE) return { enc: enc };
-        var name = 'log-' + (obj.id || 'entry') + '-' + Date.now() + '.txt';
-        var file = new File([body], name, { type: 'text/plain' });
-        return st.admin.media.upload(file, { keepOriginal: true }).then(function (r) { return { src: r.url }; });
-      }).then(function (out) {
-        delete obj.enc; delete obj.encSrc;
-        if (out.enc) obj.enc = out.enc; else obj.encSrc = out.src;
-        obj.raw = ''; delete obj.html; touch(); redraw();
-        toast('잠갔어요. 비밀번호를 잊지 마세요.');
-      }).catch(function (e) { lock.disabled = false; lock.textContent = '이 로그 잠그기'; bad(e); });
-    };
-    box.appendChild(h('div', { class: 'oha-img', style: 'margin-top:8px' }, [pw, lock]));
-    return box;
-  }
-
-  var STAND_BADGE = { image: '', title: '', sub: '', size: 160 };
-  var OPTIONAL = {
-    standing: { tag: '', name: '', en: '', subtitle: '', desc: '', stats: [], badge: STAND_BADGE, tabs: [], color: '', theme: { background: '' }, standingSize: 920 },
-    standings: { portraits: [], script: '', color: '', theme: { background: '' }, size: 860 },
-    tabs: { auto: true, sections: [], timelines: [], logs: [] },
-    logs: { embed: '', link: '', desc: '', speakers: { '캐릭터 이름': { image: '' } }, raw: '' },
-    ocitem: { color: '', theme: { background: '' }, faction: '', badge: STAND_BADGE, stats: [], standingSize: 920, thumb: '', tags: [] },
-    pairitem: { tags: [] },
-    logitem: { image: '', tags: [], cast: [], embed: '', speakers: { '캐릭터 이름': { image: '' } } }
-  };
+  var OPTIONAL = {};
   Object.assign(LABEL, { playlist: 'Playlist (플레이한 세션)', rule: '룰', note: '비고 (PC2 · 헌정 등)', count: '인원 (4인 · 타이만 등)',
     people: '참여자', memo: '메모', auto: '관계 자동 목록', timelines: '타임라인', logs: 'TRPG 로그', system: '룰', gm: 'GM',
     players: '참가자', embed: '로그 파일(html)', raw: '로그 글', speakers: '말하는 사람', side: '말풍선 위치',
@@ -441,40 +282,6 @@
     frameShadow: '액자 그림자', placeholder: '자리 표시 상자', placeholderText: '자리 표시 글자', objectShadow: '오브젝트 그림자',
     cast: '캐릭터 (GM / PL)', role: '역할 (GM / PL)', player: '플레이어', google: '구글 캘린더', apiKey: 'API 키',
     calendarIds: '캘린더 ID' });
-
-  function speakersEd(obj) {
-    var box = h('div');
-    function draw() {
-      box.innerHTML = '';
-      Object.keys(obj).forEach(function (name) {
-        var v = obj[name] || (obj[name] = { image: '' });
-        var nm = h('input', { class: 'oha-in', type: 'text', placeholder: '이름 (로그 글의 이름과 똑같이)' }); nm.value = name;
-        nm.onchange = function () {
-          var nn = nm.value.trim(); if (!nn || nn === name || obj[nn]) { nm.value = name; return; }
-          var next = {}; Object.keys(obj).forEach(function (k) { next[k === name ? nn : k] = obj[k]; });
-          Object.keys(obj).forEach(function (k) { delete obj[k]; }); Object.assign(obj, next); touch(); draw();
-        };
-        var rm = h('button', { class: 'oha-mini', type: 'button', text: '✕' });
-        rm.onclick = function () { delete obj[name]; touch(); draw(); };
-        var side = h('select', { class: 'oha-in', style: 'width:auto' }, [
-          h('option', { value: '', text: '왼쪽' }), h('option', { value: 'right', text: '오른쪽' })]);
-        side.value = v.side || '';
-        side.onchange = function () { if (side.value) v.side = side.value; else delete v.side; touch(); };
-        box.appendChild(h('div', { class: 'oha-box' }, [
-          h('div', { class: 'oha-img' }, [nm, side, rm]),
-          h('div', { class: 'oha-row' }, [h('div', { class: 'oha-lab', text: '프사 이미지' }), valueEd(v.image || '', function (nv) { v.image = nv; }, 'image', 'speakers')])
-        ]));
-      });
-      var add = h('button', { class: 'oha-btn oha-add', type: 'button', text: '+ 말하는 사람 추가' });
-      add.onclick = function () {
-        var n = '새 인물', i = 1; while (obj[n]) n = '새 인물 ' + (++i);
-        obj[n] = { image: '' }; touch(); draw();
-      };
-      box.appendChild(add);
-    }
-    draw();
-    return box;
-  }
 
   function isPrim(v) { return v == null || typeof v !== 'object'; }
   function isRow(v) { return Array.isArray(v) && v.every(isPrim); }
@@ -506,9 +313,6 @@
   function countOf(v) { return (Array.isArray(v) ? v.length : Object.keys(v).length) + '개'; }
   function routeFor() {
     var p = st.path || [], list = st.draft[st.tab] && st.draft[st.tab].list;
-    if ((st.tab === 'oc' || st.tab === 'pair' || st.tab === 'log') && p[0] === 'list' && typeof p[1] === 'number' && list && list[p[1]] && list[p[1]].id)
-      return st.tab + '/' + list[p[1]].id;
-    if (st.tab === 'owner' && p[0] === 'playlist') return 'owner/playlist';
     return TAB_ROUTE[st.tab] || '';
   }
   function crumbList(path) {
@@ -547,19 +351,14 @@
 
   function fieldsEd(obj, key, path) {
     var box = h('div');
-    var optKey = key === 'list' ? ({ oc: 'ocitem', pair: 'pairitem', log: 'logitem' }[st.tab] || key) : key;
-    var isLog = st.tab === 'log' && key === 'list' && path.length === 2;
+    var optKey = key;
     function draw() {
       box.innerHTML = '';
       Object.keys(obj).forEach(function (k) {
         var v = obj[k], lab = LABEL[k] || k, sub = path.concat([k]);
-        if (isLog && (k === 'enc' || k === 'encSrc' || k === 'html')) return;
-        if (key === 'cast' && k === 'oc') lab = '내 OC 아이디';
         if (isPrim(v)) {
           box.appendChild(h('div', { class: 'oha-row' }, [h('div', { class: 'oha-lab', text: lab }),
             valueEd(v, function (nv) { obj[k] = nv; }, k, key)]));
-        } else if (k === 'speakers' && !Array.isArray(v)) {
-          box.appendChild(enterRow(lab, Object.keys(v).length + '명', sub));
         } else if (Array.isArray(v)) {
           box.appendChild(h('div', { class: 'oha-group' }, [h('div', { class: 'oha-gt', text: lab }), listEd(v, k, sub)]));
         } else if (isFlat(v)) {
@@ -568,7 +367,6 @@
           box.appendChild(enterRow(lab, countOf(v), sub));
         }
       });
-      if (isLog) box.appendChild(lockPanel(obj, draw));
       var opt = OPTIONAL[optKey];
       if (opt) {
         var missing = Object.keys(opt).filter(function (k) { return !(k in obj); });
@@ -688,7 +486,6 @@
       [].forEach.call(nav.children, function (b) { b.classList.toggle('is-on', b.dataset.k === st.tab); });
       panel.innerHTML = '';
       if (st.tab === '__gb') return renderGuestbook(panel);
-      if (st.tab === '__img') return renderMigrate(panel);
       var path = st.path || (st.path = []);
       var node = nodeAt(path);
       if (path.length && isPrim(node)) { path = st.path = []; node = st.draft[st.tab]; }
@@ -699,7 +496,6 @@
         panel.appendChild(h('div', { class: 'oha-row' }, [h('div', { class: 'oha-lab', text: TAB_NAME[st.tab] || st.tab }),
           valueEd(node, function (nv) { st.draft[st.tab] = nv; }, st.tab, '')]));
       } else if (Array.isArray(node)) panel.appendChild(listEd(node, key, path));
-      else if (path[path.length - 1] === 'speakers') panel.appendChild(speakersEd(node));
       else panel.appendChild(fieldsEd(node, key, path));
     }
     st.go = function (p) {
@@ -707,10 +503,8 @@
       var sc = panel.closest('.oha-ed'); if (sc) sc.scrollTop = 0; else st.root.scrollTop = 0;
       if (st.preview) setRoute(routeFor());
     };
-    var extra = ['__gb'];
-    if (oldImages().length || st.imgMap) extra.push('__img');
-    keys.concat(extra).forEach(function (k) {
-      var b = h('button', { type: 'button', text: k === '__gb' ? '방명록 관리' : k === '__img' ? '이미지 이관' : (TAB_NAME[k] || k) });
+    keys.concat(['__gb']).forEach(function (k) {
+      var b = h('button', { type: 'button', text: k === '__gb' ? '방명록 관리' : (TAB_NAME[k] || k) });
       b.dataset.k = k; b.onclick = function () {
         st.tab = k; st.path = []; show();
         if (st.preview) setRoute(routeFor());
@@ -719,82 +513,6 @@
     });
     body.appendChild(h('div', { class: 'oha-main' }, [nav, panel]));
     show();
-  }
-
-  var OLD_HOST = 'firebasestorage.googleapis.com';
-  function oldImages() {
-    var out = {};
-    (function walk(v) {
-      if (typeof v === 'string') { if (v.indexOf(OLD_HOST) >= 0) out[v] = 1; }
-      else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k]); });
-    })(st.draft);
-    return Object.keys(out);
-  }
-  function oldName(u) {
-    try { return decodeURIComponent(new URL(u).pathname.split('/o/')[1] || '').split('/').pop(); } catch (e) { return ''; }
-  }
-  function swapImages(map) {
-    (function walk(o) {
-      Object.keys(o).forEach(function (k) {
-        var v = o[k];
-        if (typeof v === 'string' && map[v]) o[k] = map[v];
-        else if (v && typeof v === 'object') walk(v);
-      });
-    })(st.draft);
-  }
-  function downloadText(name, text) {
-    var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    var a = h('a', { href: url, download: name });
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
-  }
-
-  function renderMigrate(panel) {
-    var left = oldImages();
-    var byName = {};
-    left.forEach(function (u) { byName[oldName(u)] = u; });
-    panel.appendChild(h('h2', { text: '이미지 이관 (Firebase → 나루 미디어)' }));
-    panel.appendChild(h('p', { class: 'oha-note', text: '남은 이전 이미지 ' + left.length + '장. 받아 둔 이미지 파일들을 한꺼번에 고르면, 파일 이름이 같은 이미지를 나루 미디어에 원본 그대로 올리고 주소를 바꿔 넣어요. 중간에 멈춰도 다시 고르면 남은 것만 올려요.' }));
-    var file = h('input', { type: 'file', accept: 'image/*', multiple: 'multiple', hidden: 'hidden' });
-    var pick = h('button', { class: 'oha-btn is-main', type: 'button', text: '이미지 파일 고르기' });
-    var status = h('p', { class: 'oha-note' });
-    pick.onclick = function () { file.click(); };
-    file.onchange = function () {
-      var files = [].filter.call(file.files, function (f) { return byName[f.name]; });
-      if (!files.length) return toast('이름이 맞는 파일이 없어요.', true);
-      pick.disabled = true;
-      var map = st.imgMap || (st.imgMap = {}), done = 0;
-      function finish(msg, bad) {
-        swapImages(map); touch();
-        pick.disabled = false;
-        toast(msg, bad);
-        panel.innerHTML = ''; renderMigrate(panel);
-      }
-      (function next(i) {
-        if (i >= files.length) return finish(done + '장을 옮겼어요. 저장한 뒤, 주소 목록도 내려받아 주세요.');
-        var f = files[i];
-        status.textContent = (i + 1) + ' / ' + files.length + ' 올리는 중… ' + f.name;
-        st.admin.media.upload(f, { keepOriginal: true }).then(function (r) {
-          map[byName[f.name]] = r.url; done++;
-          next(i + 1);
-        }).catch(function (e) {
-          finish(done + '장까지 옮기고 멈췄어요: ' + (e.message || e) + ' 잠시 뒤 다시 골라 주세요.', true);
-        });
-      })(0);
-    };
-    panel.appendChild(h('div', { class: 'oha-img' }, [pick, file]));
-    panel.appendChild(status);
-    if (st.imgMap && Object.keys(st.imgMap).length) {
-      var dl = h('button', { class: 'oha-btn', type: 'button', text: '주소 목록 내려받기 (image-map.json)' });
-      dl.onclick = function () { downloadText('image-map.json', JSON.stringify(st.imgMap, null, 2)); };
-      panel.appendChild(h('p', { class: 'oha-note', text: '옮긴 주소 ' + Object.keys(st.imgMap).length + '개. 이 목록을 주시면 data.js 기본값에도 반영할 수 있어요.' }));
-      panel.appendChild(dl);
-    }
-    if (left.length) {
-      var ul = h('ul', { class: 'oha-note' });
-      left.forEach(function (u) { ul.appendChild(h('li', { text: oldName(u) })); });
-      panel.appendChild(ul);
-    }
   }
 
   function renderGuestbook(panel) {

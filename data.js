@@ -126,7 +126,7 @@ window.SITE = {
     ]
   },
   "illust": {
-    "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-19be-7000-99ae-6fcd89e4ee08.png",
+    "image": "",
     "frame": true,
     "shadow": true,
     "size": 600
@@ -168,7 +168,7 @@ window.SITE = {
     "title": "Owner",
     "subtitle": "About the owner",
     "profile": {
-      "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-070b-7000-b279-f8aaf7c51ab1.png",
+      "image": "",
       "shape": "circle",
       "name": "승우",
       "en": "swoonqx",

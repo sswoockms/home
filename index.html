@@ -414,10 +414,7 @@
       iImg.alt = 'main illustration';
       illBox.appendChild(iImg);
     } else {
-      var ph = document.createElement('div');
-      ph.className = 'illust-placeholder';
-      ph.textContent = 'MAIN ILLUSTRATION';
-      illBox.appendChild(ph);
+      illBox.hidden = true;
     }
 
     var menuBox = document.getElementById('menu');

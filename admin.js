@@ -826,8 +826,17 @@
     } else if (!st.admin) {
       var go = h('button', { class: 'oha-btn is-main', type: 'button', text: '관리자 로그인' });
       go.onclick = function () {
+        try { sessionStorage.setItem('oha-want-admin', '1'); } catch (e) {}
         naruClient().then(function (naru) { return naru.auth.signIn({ collections: ['config'] }); })
-          .catch(function (e) { toast('로그인하지 못했어요: ' + (e.message || e), true); });
+          .then(function () {
+            try { sessionStorage.removeItem('oha-want-admin'); } catch (e) {}
+            return naruClient().then(function (n) { return n.auth.session(); })
+              .then(function (admin) { st.admin = admin; st.ready = true; draw(); });
+          })
+          .catch(function (e) {
+            try { sessionStorage.removeItem('oha-want-admin'); } catch (e2) {}
+            toast('로그인하지 못했어요: ' + (e.message || e), true);
+          });
       };
       root.appendChild(h('div', { class: 'oha-login' }, [h('h2', { text: '관리자 로그인' }),
         h('p', { text: '나루 사이트 소유자 계정으로 로그인하면 사이트를 편집할 수 있어요.' }), go]));

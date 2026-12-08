@@ -2956,11 +2956,14 @@
   <script>
   window.addEventListener('load', function () {
     try {
-      if (localStorage.getItem('oha-want-admin')) {
-        localStorage.removeItem('oha-want-admin');
-        if (/^#\/?admin/.test(location.hash)) { if (window.PAGES && PAGES.admin) PAGES.admin(); }
-        else location.hash = '#admin';
+      var want = localStorage.getItem('oha-want-admin') || /[?&]code=/.test(location.search);
+      if (!want) return;
+      localStorage.removeItem('oha-want-admin');
+      function openAdmin() {
+        if (!/^#\/?admin/.test(location.hash)) location.hash = '#admin';
+        if (window.PAGES && window.PAGES.admin) window.PAGES.admin();
       }
+      window.NARU().then(function (naru) { return naru.auth.session(); }).then(openAdmin, openAdmin);
     } catch (e) {}
   });
   </script>

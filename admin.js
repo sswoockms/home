@@ -261,6 +261,18 @@
       { name: '정보 표 탭', desc: '항목 / 내용 표', value: { name: '정보', sections: [secBlock('정보', 'INFORMATION', { rows: [['', '']] })] } },
       { name: '갤러리 탭', desc: '이미지 모음', value: clone(T_GALLERY) }
     ];
+    if (key === 'sections') return [
+      { name: '글', desc: '제목 + 글', value: secBlock('', '', { text: '' }) },
+      { name: '정보 표', desc: '항목 / 내용 표 (성향 · 프로필 등)', value: secBlock('', '', { rows: [['', ''], ['', '']] }) },
+      { name: 'LIKE', desc: '좋아하는 것', value: secBlock('좋아하는 것', 'LIKE', { text: '' }) },
+      { name: 'NG', desc: '싫어하는 것 · 주의사항', value: secBlock('주의사항', 'NG', { text: '' }) },
+      { name: '이미지', desc: '이미지 모음', value: secBlock('', '', { columns: 3, images: [{ image: '', caption: '' }] }) }
+    ];
+    if (key === 'rows') return [{ name: '표 한 줄', desc: '항목 / 내용', value: ['', ''] }];
+    if (key === 'groups') return [{ name: '배너 묶음', desc: '이름 + 배너 목록', value: { name: '', items: [{ name: '', image: '', link: '' }] } }];
+    if (key === 'items' && st.tab === 'owner') return [{ name: '배너', desc: '이름 · 이미지 · 링크', value: { name: '', image: '', link: '' } }];
+    if (key === 'items' && st.tab === 'works') return [{ name: '작품', desc: '배포한 사이트 · 프로그램', value: { name: '', desc: '', image: '', date: '', url: '', tags: [], status: '' } }];
+    if (key === 'links') return [{ name: '링크', desc: '이름 · 설명 · 주소', value: { name: '', desc: '', url: '' } }];
     return [];
   }
 

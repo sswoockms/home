@@ -2359,7 +2359,9 @@
         var first = !started;
         if (first) { listBox.innerHTML = ''; listBox.appendChild(el('p', 'gs-empty', '불러오는 중…')); }
         window.NARU().then(function (naru) {
-          return naru.query('guestbook:list', { before: cursor || undefined, limit: PER });
+          var args = { limit: PER };
+          if (cursor) args.before = cursor;
+          return naru.query('guestbook:list', args);
         }).then(function (res) {
           started = true;
           if (first) listBox.innerHTML = '';

@@ -40,11 +40,21 @@
   <script src="data.js?v=20261015b"></script>
 
   <script>
+  window.NARU = (function () {
+    var p;
+    return function () {
+      if (!p) p = import('https://sdk.naru.pub/sdk/1.2.0/naru.js').then(function (m) {
+        return m.createNaru({ site: 'swoonqx' });
+      });
+      return p;
+    };
+  })();
+  </script>
+
+  <script>
   (function () {
     var S = window.SITE || {}, KEY = 'site-override-v1';
-    var cfg = (S.firebase && S.firebase.config) || (S.guest && S.guest.firebase && S.guest.firebase.config) || null;
-    window.SITE_FB = cfg;
-    var SKIP = { firebase: 1, admin: 1, firebaseSdk: 1 };
+    var SKIP = { admin: 1, remote: 1 };
     if (window.parent !== window && /[?&]preview=1/.test(location.search)) {
       try {
         var pd = window.parent.OHAdmin && window.parent.OHAdmin._state.draft;
@@ -53,25 +63,21 @@
       } catch (e) {}
       return;
     }
-    if (S.remote === false) return;
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (cached && cached.data) Object.keys(cached.data).forEach(function (k) { if (!SKIP[k]) S[k] = cached.data[k]; });
-    if (!cfg || !cfg.apiKey || S.remote === false) return;
-    var BASE = 'https://www.gstatic.com/firebasejs/' + (S.firebaseSdk || '13.0.0') + '/';
     function reloadOnce(rev) {
       try { if (sessionStorage.getItem('site-reloaded') === String(rev)) return; sessionStorage.setItem('site-reloaded', String(rev)); } catch (e) {}
       location.reload();
     }
     window.addEventListener('load', function () {
       setTimeout(function () {
-        Promise.all([import(BASE + 'firebase-app.js'), import(BASE + 'firebase-firestore.js')]).then(function (m) {
-          var app = m[0].getApps().length ? m[0].getApps()[0] : m[0].initializeApp(cfg);
-          return m[1].getDoc(m[1].doc(m[1].getFirestore(app), 'site', 'config'));
-        }).then(function (snap) {
+        window.NARU().then(function (naru) {
+          return naru.collection('config').get('site').catch(function () { return null; });
+        }).then(function (doc) {
           var have = cached ? cached.rev : 0;
-          if (!snap.exists()) { if (cached) { try { localStorage.removeItem(KEY); } catch (e) {} reloadOnce('reset'); } return; }
-          var v = snap.data();
+          if (!doc) { if (cached) { try { localStorage.removeItem(KEY); } catch (e) {} reloadOnce('reset'); } return; }
+          var v = doc.data || {};
           if (v.rev === have) return;
           var data = JSON.parse(v.json);
           try { localStorage.setItem(KEY, JSON.stringify({ rev: v.rev, data: data })); } catch (e) {}
@@ -2094,7 +2100,7 @@
 
     if (mode === 'widget') buildWidget();
     else if (mode === 'google') buildGoogle();
-    else if (mode === 'firebase') buildFirebase();
+    else if (mode === 'naru') buildNaru();
     else panel.appendChild(el('p', 'gs-empty', G.emptyText || '방명록은 왼쪽 링크를 이용해 주세요.'));
 
     function buildWidget() {
@@ -2258,12 +2264,9 @@
       });
     }
 
-    function buildFirebase() {
-      var FB = G.firebase || {}, cfg = FB.config || {};
-      var COL = FB.collection || 'guests';
-      var MAX = FB.maxLength || 1000, PER = FB.perPage || 10;
-      var ready = !!(cfg.apiKey && cfg.projectId);
-      var BASE = 'https://www.gstatic.com/firebasejs/' + (FB.sdkVersion || '13.0.0') + '/';
+    function buildNaru() {
+      var N = G.naru || {};
+      var MAX = N.maxLength || 1000, PER = N.perPage || 10;
 
       var form = el('form', 'gs-form');
       form.innerHTML =
@@ -2297,40 +2300,26 @@
       panel.appendChild(listBox);
       panel.appendChild(more);
 
-      if (!ready) {
-        form.classList.add('is-off');
-        listBox.appendChild(el('p', 'gs-empty', '아직 방명록이 연결되지 않았어요.\ndata.js guest → firebase → config 를 채워 주세요.'));
-        return;
-      }
-
-      var conn = null;
-      function db() {
-        if (!conn) conn = Promise.all([import(BASE + 'firebase-app.js'), import(BASE + 'firebase-firestore.js')])
-          .then(function (m) { return { fs: m[1], db: m[1].getFirestore(m[0].initializeApp(cfg)) }; });
-        return conn;
-      }
-
-      var entries = [], shown = 0;
       function pad(n) { return (n < 10 ? '0' : '') + n; }
-      function fmt(ts) {
-        var d = ts && ts.toDate ? ts.toDate() : null;
+      function fmt(ms) {
+        var d = ms ? new Date(ms) : null;
         return d ? d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '';
+      }
+      function reveal(c, data) {
+        c.appendChild(el('p', 'gs-item-text', data.message || ''));
+        if (!data.reply) return;
+        var rp = el('div', 'gs-reply');
+        rp.appendChild(el('span', 'gs-reply-name', '↳ ' + (G.ownerName || 'Owner')));
+        rp.appendChild(el('p', '', data.reply));
+        c.appendChild(rp);
       }
       function card(e, isNew) {
         var c = el('article', 'gs-item' + (isNew ? ' is-new' : ''));
         var head = el('div', 'gs-item-head');
         head.appendChild(el('strong', 'gs-item-name', e.name || '익명'));
-        head.appendChild(el('span', 'gs-item-date', e.time || ''));
+        head.appendChild(el('span', 'gs-item-date', fmt(e.created_at)));
         c.appendChild(head);
-        function body(message, reply) {
-          c.appendChild(el('p', 'gs-item-text', message || ''));
-          if (!reply) return;
-          var rp = el('div', 'gs-reply');
-          rp.appendChild(el('span', 'gs-reply-name', '↳ ' + (G.ownerName || 'Owner')));
-          rp.appendChild(el('p', '', reply));
-          c.appendChild(rp);
-        }
-        if (!e.lock || !e.enc) { body(e.message, e.reply); return c; }
+        if (!e.secret) { reveal(c, e); return c; }
         var gate = el('form', 'gs-gate');
         gate.appendChild(el('span', 'gs-gate-t', '비밀글입니다.'));
         var pw = el('input', 'gs-input gs-pin');
@@ -2344,52 +2333,49 @@
           var pin = pw.value;
           if (!/^\d{4}$/.test(pin)) { toast('비밀번호 4자리를 적어 주세요.'); pw.focus(); return; }
           gate.classList.add('is-busy');
-          LOCK.decrypt(e.enc, pin).then(function (text) {
-            return (e.replyEnc ? LOCK.decrypt(e.replyEnc, pin).catch(function () { return ''; }) : Promise.resolve(''))
-              .then(function (reply) { gate.remove(); body(text, reply); });
-          }, function () {
+          window.NARU().then(function (naru) {
+            return naru.mutate('guestbook:open', { id: e.id, password: pin });
+          }).then(function (data) {
+            gate.remove(); reveal(c, data);
+          }).catch(function (err) {
             gate.classList.remove('is-busy');
             pw.value = ''; pw.focus();
-            toast('비밀번호가 올바르지 않아요.');
+            toast((err && err.message) || '비밀번호가 올바르지 않아요.');
           });
         };
         c.appendChild(gate);
         return c;
       }
-      function showMore() {
-        var next = entries.slice(shown, shown + PER);
-        next.forEach(function (e, i) {
-          var c = card(e); c.style.animationDelay = (i * 0.04) + 's'; listBox.appendChild(c);
-        });
-        shown += next.length;
-        more.hidden = shown >= entries.length;
-      }
-      more.onclick = showMore;
 
-      function load() {
-        listBox.innerHTML = '';
-        listBox.appendChild(el('p', 'gs-empty', '불러오는 중…'));
-        db().then(function (c) {
-          var q = c.fs.query(c.fs.collection(c.db, COL), c.fs.where('secret', '==', false), c.fs.limit(300));
-          return c.fs.getDocs(q);
-        }).then(function (snap) {
-          entries = [];
-          snap.forEach(function (d) {
-            var v = d.data();
-            var ms = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0;
-            entries.push({ ms: ms, time: fmt(v.createdAt), name: v.name, message: v.message, reply: v.reply,
-                           lock: v.lock, enc: v.enc, replyEnc: v.replyEnc });
-          });
-          entries.sort(function (a, b) { return G.newestFirst === false ? a.ms - b.ms : b.ms - a.ms; });
-          listBox.innerHTML = ''; shown = 0;
-          if (!entries.length) listBox.appendChild(el('p', 'gs-empty', G.emptyText || '첫 번째 방명록을 남겨 주세요!'));
-          showMore();
-        }).catch(function (err) {
-          if (window.console) console.error(err);
-          listBox.innerHTML = '';
-          listBox.appendChild(el('p', 'gs-empty', '방명록을 불러오지 못했어요.\nFirebase 보안 규칙과 설정을 확인해 주세요.'));
+      var cursor = null, loading = false, started = false;
+      function append(items, isNew) {
+        items.forEach(function (e, i) {
+          var c = card(e, isNew); c.style.animationDelay = (i * 0.04) + 's'; listBox.appendChild(c);
         });
       }
+      function load() {
+        if (loading) return;
+        loading = true;
+        var first = !started;
+        if (first) { listBox.innerHTML = ''; listBox.appendChild(el('p', 'gs-empty', '불러오는 중…')); }
+        window.NARU().then(function (naru) {
+          return naru.query('guestbook:list', { before: cursor || undefined, limit: PER });
+        }).then(function (res) {
+          started = true;
+          if (first) listBox.innerHTML = '';
+          var items = (res && res.items) || [];
+          if (first && !items.length) listBox.appendChild(el('p', 'gs-empty', G.emptyText || '첫 번째 방명록을 남겨 주세요!'));
+          append(items, false);
+          if (items.length) cursor = items[items.length - 1].id;
+          more.hidden = !(res && res.more);
+          loading = false;
+        }).catch(function (err) {
+          loading = false;
+          if (first) { listBox.innerHTML = ''; listBox.appendChild(el('p', 'gs-empty', '방명록을 불러오지 못했어요.\n잠시 뒤 다시 시도해 주세요.')); }
+          if (window.console) console.error(err);
+        });
+      }
+      more.onclick = load;
       load();
 
       var lock = false;
@@ -2397,36 +2383,29 @@
         ev.preventDefault();
         if (lock) return;
         var name = nameIn.value.trim(), msg = msgIn.value.trim();
-        var secret = secretIn.checked, pin = pinIn.value, sealed = null;
+        var secret = secretIn.checked, pin = pinIn.value;
         if (!name) { toast('이름을 적어 주세요.'); nameIn.focus(); return; }
         if (!msg) { toast('내용을 적어 주세요.'); msgIn.focus(); return; }
         if (secret && !/^\d{4}$/.test(pin)) { toast('비밀번호는 숫자 4자리로 적어 주세요.'); pinIn.focus(); return; }
         lock = true;
         form.classList.add('is-sending');
-        db().then(function (c) {
-          var col = c.fs.collection(c.db, COL);
-          if (!secret) return c.fs.addDoc(col, { name: name, message: msg, secret: false, createdAt: c.fs.serverTimestamp() });
-          return LOCK.encrypt(msg, pin).then(function (enc) {
-            sealed = enc;
-            var open = c.fs.doc(col), mine = c.fs.doc(col), batch = c.fs.writeBatch(c.db);
-            batch.set(open, { name: name, message: '', secret: false, lock: true, enc: enc, createdAt: c.fs.serverTimestamp() });
-            batch.set(mine, { name: name, message: msg, secret: true, pin: pin, pair: open.id, createdAt: c.fs.serverTimestamp() });
-            return batch.commit();
-          });
-        }).then(function () {
+        window.NARU().then(function (naru) {
+          return naru.mutate('guestbook:write', { name: name, message: msg, secret: secret, password: pin });
+        }).then(function (id) {
           msgIn.value = ''; pinIn.value = '';
+          secretIn.checked = false; pinIn.hidden = true;
           form.querySelector('.gs-count').textContent = '0 / ' + MAX;
           var empty = listBox.querySelector('.gs-empty');
           if (empty) empty.remove();
-          listBox.insertBefore(card(secret ? { name: name, time: '방금', lock: true, enc: sealed }
-                                           : { name: name, message: msg, time: '방금' }, true), listBox.firstChild);
+          var e = { id: id, name: name, secret: secret, created_at: Date.now(), message: secret ? '' : msg };
+          listBox.insertBefore(card(e, true), listBox.firstChild);
           toast(secret ? '비밀글을 남겼어요. 비밀번호를 입력하면 볼 수 있어요.' : '방명록을 남겼어요!');
         }).catch(function (err) {
+          toast((err && err.message) || '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.');
           if (window.console) console.error(err);
-          toast('보내지 못했어요. 잠시 뒤 다시 시도해 주세요.');
         }).then(function () {
           form.classList.remove('is-sending');
-          setTimeout(function () { lock = false; }, 3000);
+          setTimeout(function () { lock = false; }, 1500);
         });
       });
     }

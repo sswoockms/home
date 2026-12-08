@@ -1,8 +1,4 @@
 window.SITE = {
-  "admin": {
-    "email": "swoonqx@gmail.com"
-  },
-  "remote": false,
   "mobileWidth": 820,
   "title": "HOME",
   "colors": {
@@ -956,24 +952,15 @@ window.SITE = {
     "intro": "방문해 주셔서 감사합니다!\n편하게 한마디 남겨 주세요.",
     "boardTitle": "Guestbook",
     "ownerName": "Owner",
-    "mode": "firebase",
+    "mode": "naru",
     "namePlaceholder": "이름",
     "messagePlaceholder": "방명록을 남겨 주세요!",
     "sendText": "남기기",
     "emptyText": "첫 번째 방명록을 남겨 주세요!",
-    "firebase": {
-      "collection": "guests",
-      "sdkVersion": "13.0.0",
+    "naru": {
       "perPage": 10,
       "maxLength": 1000,
-      "config": {
-        "apiKey": "AIzaSyDvhPOppyO725BzkXVq6-8gngbN8i9ocbk",
-        "authDomain": "myhome-8854d.firebaseapp.com",
-        "projectId": "myhome-8854d",
-        "storageBucket": "myhome-8854d.firebasestorage.app",
-        "messagingSenderId": "347460761252",
-        "appId": "1:347460761252:web:8f73cdbb765e8aed66d831"
-      }
+      "newestFirst": true
     },
     "google": {
       "formAction": "",

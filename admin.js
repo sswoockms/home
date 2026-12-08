@@ -1,9 +1,7 @@
 (function () {
   'use strict';
 
-  var VER = (window.SITE && window.SITE.firebaseSdk) || '13.0.0';
-  var BASE = 'https://www.gstatic.com/firebasejs/' + VER + '/';
-  var SKIP = { firebase: 1, admin: 1, firebaseSdk: 1, remote: 1 };
+  var SKIP = { admin: 1, remote: 1 };
   var ORDER = ['title', 'home', 'logo', 'illust', 'menu', 'owner', 'works', 'oc', 'pair', 'log', 'guest',
                'calendar', 'music', 'colors', 'bgImage', 'mobileWidth'];
   var TAB_NAME = {
@@ -29,7 +27,7 @@
   var IMAGE_KEYS = { image: 1, thumb: 1, cover: 1, file: 1, standing: 1, portraits: 1, images: 1 };
 
   var S = window.SITE || {};
-  var st = { user: null, fb: null, draft: null, dirty: false, tab: null, root: null, view: 'site', busy: false,
+  var st = { admin: null, ready: false, draft: null, dirty: false, tab: null, root: null, view: 'site', busy: false,
              preview: window.innerWidth >= 1000, pvMobile: false, pvFrame: null, pvBody: null, pvRoute: '', pvTimer: null, pvN: 0 };
   var TAB_ROUTE = { home: '', logo: '', illust: '', menu: '', title: '', works: 'works', oc: 'oc', pair: 'pair',
                     owner: 'owner', guest: 'guest', log: 'log', calendar: 'calendar', __gb: 'guest' };
@@ -130,24 +128,8 @@
     return pane;
   }
 
-  function fb() {
-    if (st.fb) return st.fb;
-    var cfg = window.SITE_FB;
-    if (!cfg || !cfg.apiKey) return Promise.reject(new Error('Firebase 설정이 없어요. data.js 의 firebase.config 를 채워 주세요.'));
-    st.fb = Promise.all([
-      import(BASE + 'firebase-app.js'), import(BASE + 'firebase-auth.js'),
-      import(BASE + 'firebase-firestore.js'), import(BASE + 'firebase-storage.js')
-    ]).then(function (m) {
-      var app = m[0].getApps().length ? m[0].getApps()[0] : m[0].initializeApp(cfg);
-      return { app: app, auth: m[1], fs: m[2], store: m[3],
-               a: m[1].getAuth(app), db: m[2].getFirestore(app), sg: m[3].getStorage(app) };
-    });
-    return st.fb;
-  }
-  function adminEmail() { return ((S.admin || {}).email || '').trim().toLowerCase(); }
-  function isAdmin() {
-    return !!(st.user && adminEmail() && (st.user.email || '').toLowerCase() === adminEmail());
-  }
+  function naruClient() { return window.NARU(); }
+  function isAdmin() { return !!st.admin; }
 
   function injectCss() {
     if ($('#oha-css')) return;
@@ -216,14 +198,9 @@
   }
 
   function upload(file) {
-    if (file.size > 10 * 1024 * 1024) return Promise.reject(new Error('파일이 10MB 보다 커요.'));
-    return fb().then(function (c) {
-      var name = Date.now() + '-' + file.name.replace(/[^\w.\-]/g, '_');
-      var r = c.store.ref(c.sg, 'uploads/' + name);
-      return c.store.uploadBytes(r, file, { contentType: file.type, cacheControl: 'public, max-age=31536000, immutable' }).then(function () {
-        return c.store.getDownloadURL(r);
-      });
-    });
+    if (file.size > 100 * 1024 * 1024) return Promise.reject(new Error('파일이 100MB 보다 커요.'));
+    if (!st.admin) return Promise.reject(new Error('관리자 로그인이 필요해요.'));
+    return st.admin.media.upload(file).then(function (r) { return r.url; });
   }
 
   function title(item, i) {
@@ -727,52 +704,39 @@
     panel.appendChild(h('p', { class: 'oha-note', text: '비밀글을 포함해 모든 글이 보여요. 답글을 쓰고 저장하면 방문자 화면에 표시돼요. 비밀글의 답글은 같은 비밀번호로 잠겨요.' }));
     var list = h('div', null, [h('p', { text: '불러오는 중…' })]);
     panel.appendChild(list);
-    var col = (S.guest && S.guest.firebase && S.guest.firebase.collection) || 'guests';
-    fb().then(function (c) {
-      var q = c.fs.query(c.fs.collection(c.db, col), c.fs.orderBy('createdAt', 'desc'), c.fs.limit(200));
-      return c.fs.getDocs(q).then(function (snap) {
-        list.innerHTML = '';
-        if (snap.empty) { list.appendChild(h('p', { text: '아직 글이 없어요.' })); return; }
-        var paired = {};
-        snap.forEach(function (d) { var p = d.data().pair; if (p) paired[p] = 1; });
-        snap.forEach(function (d) {
-          var v = d.data();
-          if (v.lock && paired[d.id]) return;
-          var when = v.createdAt && v.createdAt.toDate ? v.createdAt.toDate().toLocaleString('ko-KR') : '';
-          var tag = v.pair ? '비밀글 · 비밀번호 ' + (v.pin || '') : v.lock ? '잠긴 비밀글 (원문 없음)' : v.secret ? '비밀글' : '';
-          var card = h('div', { class: 'oha-gb' + (tag ? ' is-secret' : '') });
-          card.appendChild(h('div', null, [h('b', { text: v.name || '익명' }),
-            tag ? h('span', { class: 'oha-tag', text: tag }) : null,
-            h('small', { text: '  ' + when })]));
-          card.appendChild(h('p', { text: v.message || '', style: 'white-space:pre-wrap;margin:6px 0' }));
-          var rp = h('textarea', { class: 'oha-ta', placeholder: '답글 (비우고 저장하면 답글이 지워져요)' });
-          rp.value = v.reply || '';
-          var sv = h('button', { class: 'oha-btn', type: 'button', text: '답글 저장' });
-          var rm = h('button', { class: 'oha-btn is-bad', type: 'button', text: '글 삭제' });
-          sv.onclick = function () {
-            var text = rp.value.trim();
-            var sealed = (v.pair && text) ? window.LOCK.encrypt(text, v.pin) : Promise.resolve(null);
-            sealed.then(function (enc) {
-              var batch = c.fs.writeBatch(c.db);
-              batch.update(c.fs.doc(c.db, col, d.id), { reply: text });
-              if (v.pair) batch.update(c.fs.doc(c.db, col, v.pair), { replyEnc: enc });
-              return batch.commit();
-            }).then(function () { toast('답글을 저장했어요.'); })
-              .catch(function (e) { toast('저장하지 못했어요: ' + e.message, true); });
-          };
-          rm.onclick = function () {
-            if (!confirm('이 글을 지울까요? 되돌릴 수 없어요.')) return;
-            var batch = c.fs.writeBatch(c.db);
-            batch.delete(c.fs.doc(c.db, col, d.id));
-            if (v.pair) batch.delete(c.fs.doc(c.db, col, v.pair));
-            batch.commit().then(function () { card.remove(); toast('지웠어요.'); })
-              .catch(function (e) { toast('지우지 못했어요: ' + e.message, true); });
-          };
-          if (v.lock) rp.hidden = sv.hidden = true;
-          card.appendChild(rp);
-          card.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, [sv, rm]));
-          list.appendChild(card);
-        });
+    if (!st.admin) { list.innerHTML = ''; list.appendChild(h('p', { text: '관리자 로그인이 필요해요.' })); return; }
+    st.admin.query('guestbook:all', { limit: 100 }).then(function (res) {
+      list.innerHTML = '';
+      var items = (res && res.items) || [];
+      if (!items.length) { list.appendChild(h('p', { text: '아직 글이 없어요.' })); return; }
+      items.forEach(function (v) {
+        var when = v.created_at ? new Date(v.created_at).toLocaleString('ko-KR') : '';
+        var tag = v.secret ? '비밀글' : '';
+        var card = h('div', { class: 'oha-gb' + (tag ? ' is-secret' : '') });
+        card.appendChild(h('div', null, [h('b', { text: v.name || '익명' }),
+          tag ? h('span', { class: 'oha-tag', text: tag }) : null,
+          h('small', { text: '  ' + when })]));
+        card.appendChild(h('p', { text: v.message || '', style: 'white-space:pre-wrap;margin:6px 0' }));
+        var rp = h('textarea', { class: 'oha-ta', placeholder: '답글 (비우고 저장하면 답글이 지워져요)' });
+        rp.value = v.reply || '';
+        var sv = h('button', { class: 'oha-btn', type: 'button', text: '답글 저장' });
+        var rm = h('button', { class: 'oha-btn is-bad', type: 'button', text: '글 삭제' });
+        sv.onclick = function () {
+          sv.disabled = true;
+          st.admin.mutate('guestbook:reply', { id: v.id, text: rp.value.trim() })
+            .then(function () { toast('답글을 저장했어요.'); })
+            .catch(function (e) { toast('저장하지 못했어요: ' + (e.message || e), true); })
+            .then(function () { sv.disabled = false; });
+        };
+        rm.onclick = function () {
+          if (!confirm('이 글을 지울까요? 되돌릴 수 없어요.')) return;
+          st.admin.mutate('guestbook:remove', { id: v.id })
+            .then(function () { card.remove(); toast('지웠어요.'); })
+            .catch(function (e) { toast('지우지 못했어요: ' + (e.message || e), true); });
+        };
+        card.appendChild(rp);
+        card.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, [sv, rm]));
+        list.appendChild(card);
       });
     }).catch(function (e) {
       list.innerHTML = '';
@@ -785,21 +749,19 @@
     var btn = $('#oha-save'); btn.disabled = true; btn.textContent = '저장 중…';
     var data = clone(st.draft); Object.keys(SKIP).forEach(function (k) { delete data[k]; });
     var json = JSON.stringify(data);
-    fb().then(function (c) {
-      var rev = Date.now();
-      return c.fs.setDoc(c.fs.doc(c.db, 'site', 'config'), { json: json, rev: rev, by: st.user.email }).then(function () {
-        try { localStorage.setItem('site-override-v1', JSON.stringify({ rev: rev, data: data })); } catch (e) {}
-        st.dirty = false; $('#oha-dirty').hidden = true;
-        toast('저장했어요! 사이트를 새로고침하면 반영돼요.');
-      });
+    var rev = Date.now();
+    st.admin.collection('config').set('site', { json: json, rev: rev }).then(function () {
+      try { localStorage.setItem('site-override-v1', JSON.stringify({ rev: rev, data: data })); } catch (e) {}
+      st.dirty = false; $('#oha-dirty').hidden = true;
+      toast('저장했어요! 사이트를 새로고침하면 반영돼요.');
     }).catch(function (e) { btn.disabled = false; toast('저장하지 못했어요: ' + (e.message || e), true); })
-      .then(function () { btn.textContent = '저장'; });
+      .then(function () { btn.textContent = '임시 저장'; });
   }
 
   function reset() {
     if (!isAdmin()) return;
     if (!confirm('저장된 설정을 지우고 data.js 의 기본값으로 되돌릴까요?')) return;
-    fb().then(function (c) { return c.fs.deleteDoc(c.fs.doc(c.db, 'site', 'config')); })
+    st.admin.collection('config').delete('site')
       .then(function () {
         try { localStorage.removeItem('site-override-v1'); } catch (e) {}
         toast('기본값으로 되돌렸어요. 새로고침해 주세요.');
@@ -836,10 +798,10 @@
     };
     top.appendChild(close);
     top.appendChild(h('span', { class: 'oha-sp' }));
-    if (st.user) {
-      top.appendChild(h('span', { class: 'oha-note', text: st.user.email + (isAdmin() ? '' : ' (관리자가 아니에요)') }));
+    if (st.admin) {
+      top.appendChild(h('span', { class: 'oha-note', text: '관리자' }));
       var lo = h('button', { class: 'oha-btn', type: 'button', text: '로그아웃' });
-      lo.onclick = function () { fb().then(function (c) { return c.auth.signOut(c.a); }); };
+      lo.onclick = function () { st.admin.signOut().then(function () { st.admin = null; draw(); }); };
       top.appendChild(lo);
     }
     if (isAdmin()) {
@@ -859,20 +821,16 @@
     }
     root.appendChild(top);
 
-    if (!adminEmail()) {
-      root.appendChild(h('div', { class: 'oha-login' }, [h('h2', { text: '관리자 이메일이 비어 있어요' }),
-        h('p', { text: 'data.js 의 admin.email 에 내 구글 계정 이메일을 적고 다시 올려 주세요.' })]));
-    } else if (!st.user) {
-      var go = h('button', { class: 'oha-btn is-main', type: 'button', text: 'Google 로 로그인' });
+    if (!st.ready) {
+      root.appendChild(h('div', { class: 'oha-login' }, [h('h2', { text: '불러오는 중…' })]));
+    } else if (!st.admin) {
+      var go = h('button', { class: 'oha-btn is-main', type: 'button', text: '관리자 로그인' });
       go.onclick = function () {
-        fb().then(function (c) { return c.auth.signInWithPopup(c.a, new c.auth.GoogleAuthProvider()); })
+        naruClient().then(function (naru) { return naru.auth.signIn({ collections: ['config'] }); })
           .catch(function (e) { toast('로그인하지 못했어요: ' + (e.message || e), true); });
       };
       root.appendChild(h('div', { class: 'oha-login' }, [h('h2', { text: '관리자 로그인' }),
-        h('p', { text: '관리자 계정으로 로그인하면 사이트를 편집할 수 있어요.' }), go]));
-    } else if (!isAdmin()) {
-      root.appendChild(h('div', { class: 'oha-login' }, [h('h2', { text: '권한이 없어요' }),
-        h('p', { text: '이 계정은 관리자가 아니에요. 로그아웃하고 관리자 계정으로 다시 로그인해 주세요.' })]));
+        h('p', { text: '나루 사이트 소유자 계정으로 로그인하면 사이트를 편집할 수 있어요.' }), go]));
     } else {
       if (!st.draft) {
         st.draft = clone(S);
@@ -903,11 +861,9 @@
       window.addEventListener('beforeunload', function (e) {
         if (st.dirty) { e.preventDefault(); e.returnValue = ''; }
       });
-      if (adminEmail() && window.SITE_FB) {
-        fb().then(function (c) {
-          c.auth.onAuthStateChanged(c.a, function (u) { st.user = u; draw(); });
-        }).catch(function () { draw(); });
-      }
+      naruClient().then(function (naru) { return naru.auth.session(); })
+        .then(function (admin) { st.admin = admin; st.ready = true; draw(); })
+        .catch(function () { st.ready = true; draw(); });
     }
     st.root.hidden = false;
     draw();

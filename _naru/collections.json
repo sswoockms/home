@@ -1,0 +1,5 @@
+{
+  "collections": {
+    "config": { "read": "world", "write": "admin" }
+  }
+}

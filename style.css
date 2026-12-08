@@ -2757,6 +2757,44 @@ html.is-mobile .wk-grid { grid-template-columns: 1fr; }
   background: color-mix(in srgb, var(--c-card) 82%, transparent); color: var(--c-sub);
 }
 
+.wk-tools {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 0 18px;
+}
+.wk-tools .wk-sort { margin: 0; }
+.wk-views { display: flex; gap: 6px; margin-left: auto; }
+.wk-view-btn {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; padding: 0;
+  border-radius: 10px; border: 1px solid var(--c-line);
+  background: var(--c-card); color: var(--c-sub);
+  cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.wk-view-btn svg { width: 17px; height: 17px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.wk-view-btn svg rect { stroke: none; }
+.wk-view-btn:hover { border-color: var(--c-accent); color: var(--c-title); }
+.wk-view-btn.is-active { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
+.wk-view-btn:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+
+.wk-grid.is-list { grid-template-columns: 1fr; gap: 8px; }
+.wk-grid.is-list .wk-card { flex-direction: row; align-items: center; border-radius: 14px; }
+.wk-grid.is-list a.wk-card:hover { transform: translateX(3px); }
+.wk-grid.is-list .wk-thumb { flex: 0 0 112px; align-self: stretch; aspect-ratio: auto; min-height: 66px; }
+.wk-grid.is-list .wk-thumb.is-empty { border-bottom: 0; border-right: 1px dashed var(--c-line); }
+.wk-grid.is-list .wk-status { top: 8px; left: 8px; padding: 2px 7px; font-size: 10px; }
+.wk-grid.is-list .wk-date { left: 8px; bottom: 6px; padding: 2px 6px; font-size: 10px; }
+.wk-grid.is-list .wk-text { flex: 1; min-width: 0; gap: 3px; padding: 8px 14px; }
+.wk-grid.is-list .wk-name { font-size: 15px; }
+.wk-grid.is-list .wk-desc {
+  font-size: 13px; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.wk-grid.is-list .wk-tags { margin-top: 2px; }
+.wk-grid.is-list .wk-dl { margin: 0 16px 0 0; flex: none; }
+html.is-mobile .wk-grid.is-list .wk-thumb { flex-basis: 96px; min-height: 72px; }
+html.is-mobile .wk-grid.is-list .wk-text { padding: 8px 12px; }
+html.is-mobile .wk-grid.is-list .wk-dl { margin-right: 10px; padding: 5px 10px; font-size: 11px; }
+
 .pr-script { z-index: 0; }
 .pr-script { z-index: 0 !important; }
 .pr-side   { z-index: 1 !important; }

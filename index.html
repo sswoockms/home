@@ -7,7 +7,7 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261015b">
+  <link rel="stylesheet" href="style.css?v=20261208">
 
   <script>
   (function () {
@@ -37,7 +37,7 @@
   })();
   </script>
 
-  <script src="data.js?v=20261015b"></script>
+  <script src="data.js?v=20261208"></script>
 
   <script>
   window.NARU = (function () {
@@ -2548,7 +2548,7 @@
     function workCard(w, i, tags, onTag) {
       var a = el(w.url ? 'a' : 'div', 'wk-card');
       if (w.url) { a.href = w.url; a.target = '_blank'; a.rel = 'noopener'; }
-      a.style.animationDelay = (0.05 + i * 0.05) + 's';
+      a.style.animationDelay = (0.05 + Math.min(i, 12) * 0.05) + 's';
       var th = el('span', 'wk-thumb');
       if (w.image) th.style.backgroundImage = 'url("' + w.image + '")'; else th.classList.add('is-empty');
       if (w.status) th.appendChild(el('span', 'wk-status', w.status));
@@ -2590,8 +2590,32 @@
           t.forEach(function (x) { if (names.indexOf(x) < 0) names.push(x); });
         });
       });
+      var tools = el('div', 'wk-tools');
       var bar = el('div', 'wk-sort');
+      var views = el('div', 'wk-views');
       var grid = el('div', 'wk-grid');
+      var VIEW_KEY = 'wk-view';
+      var viewMode = 'card';
+      try { if (localStorage.getItem(VIEW_KEY) === 'list') viewMode = 'list'; } catch (e) {}
+      var VIEW_ICON = {
+        card: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+        list: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="5" height="4" rx="1"/><rect x="4" y="15" width="5" height="4" rx="1"/><path d="M12 7h8M12 17h8"/></svg>'
+      };
+      function setView(m) {
+        viewMode = m;
+        try { localStorage.setItem(VIEW_KEY, m); } catch (e) {}
+        draw();
+      }
+      [['card', '카드형으로 보기'], ['list', '리스트형으로 보기']].forEach(function (v) {
+        var b = el('button', 'wk-view-btn');
+        b.type = 'button';
+        b.dataset.view = v[0];
+        b.title = v[1];
+        b.setAttribute('aria-label', v[1]);
+        b.innerHTML = VIEW_ICON[v[0]];
+        b.onclick = function () { setView(v[0]); };
+        views.appendChild(b);
+      });
       function setTag(t) { pick = (t === pick) ? '' : t; $('wkPanel').scrollTop = 0; draw(); }
       [''].concat(names).forEach(function (t) {
         var b = el('button', 'pr-nav-btn', t || '전체');
@@ -2612,6 +2636,12 @@
         list.forEach(function (x, i) { grid.appendChild(workCard(x.w, i, x.tags, setTag)); });
         if (!list.length) grid.appendChild(el('p', 'pf-gal-empty', '작품을 넣어 주세요'));
         [].forEach.call(bar.children, function (b) { b.classList.toggle('is-active', b.dataset.mode === sortMode); });
+        grid.classList.toggle('is-list', viewMode === 'list');
+        [].forEach.call(views.children, function (b) {
+          var on = b.dataset.view === viewMode;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
       }
       [['new', '최신순'], ['old', '과거순']].forEach(function (m) {
         var b = el('button', 'pr-nav-btn', m[1]);
@@ -2619,7 +2649,8 @@
         b.onclick = function () { sortMode = m[0]; draw(); };
         bar.appendChild(b);
       });
-      if (items.length > 1) body.appendChild(bar);
+      if (items.length > 1) tools.appendChild(bar);
+      if (items.length) { tools.appendChild(views); body.appendChild(tools); }
       body.appendChild(grid);
       draw();
     })();
@@ -2681,7 +2712,7 @@
         if (g.image) th.style.backgroundImage = 'url("' + g.image + '")'; else th.classList.add('is-empty');
         if (g.system) th.appendChild(el('span', 'wk-status', g.system));
         if (g.date) th.appendChild(el('span', 'wk-date', g.date));
-        if (g.enc) th.appendChild(el('span', 'lgp-lock', 'LOCKED'));
+        if (g.enc || g.encSrc) th.appendChild(el('span', 'lgp-lock', 'LOCKED'));
         a.appendChild(th);
         var tx = el('span', 'wk-text');
         tx.appendChild(el('strong', 'wk-name', g.title || ''));
@@ -2744,6 +2775,19 @@
       return el('pre', 'lgp-pre', src.raw || '');
     }
 
+    var encCache = {};
+    function isLocked(g) { return !!(g.enc || g.encSrc); }
+    function loadEnc(g) {
+      if (g.enc) return Promise.resolve(g.enc);
+      if (!encCache[g.encSrc]) {
+        encCache[g.encSrc] = fetch(g.encSrc).then(function (r) {
+          if (!r.ok) throw new Error('fetch');
+          return r.json();
+        }).catch(function (e) { delete encCache[g.encSrc]; throw e; });
+      }
+      return encCache[g.encSrc];
+    }
+
     function lockForm(g, id, holder) {
       var form = el('form', 'lgp-gate');
       form.appendChild(el('p', 'lgp-gate-t', 'Protected Log'));
@@ -2756,17 +2800,21 @@
       form.onsubmit = function (e) {
         e.preventDefault();
         if (!inp.value) return;
-        btn.disabled = true; btn.textContent = '확인 중…'; msg.textContent = '';
-        LOCK.decrypt(g.enc, inp.value).then(function (text) {
-          var data = JSON.parse(text);
-          opened[id] = data;
-          holder.innerHTML = '';
-          holder.appendChild(logContent(g, data));
-        }).catch(function () {
+        btn.disabled = true; btn.textContent = '불러오는 중…'; msg.textContent = '';
+        function fail(text) {
           btn.disabled = false; btn.textContent = '열기';
-          msg.textContent = '비밀번호가 올바르지 않아요';
+          msg.textContent = text;
           inp.select();
-        });
+        }
+        loadEnc(g).then(function (enc) {
+          btn.textContent = '확인 중…';
+          return LOCK.decrypt(enc, inp.value).then(function (text) {
+            var data = JSON.parse(text);
+            opened[id] = data;
+            holder.innerHTML = '';
+            holder.appendChild(logContent(g, data));
+          }, function () { fail('비밀번호가 올바르지 않아요'); });
+        }, function () { fail('로그를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요'); });
       };
       return form;
     }
@@ -2784,7 +2832,7 @@
       body.appendChild(head);
       if ((g.cast || []).length) body.appendChild(castRow(g));
       var holder = el('div', 'lgp-doc');
-      if (g.enc && !opened[id]) holder.appendChild(lockForm(g, id, holder));
+      if (isLocked(g) && !opened[id]) holder.appendChild(lockForm(g, id, holder));
       else holder.appendChild(logContent(g, opened[id]));
       body.appendChild(holder);
     }
@@ -2920,7 +2968,7 @@
     window.PAGES.admin = function () {
       if (window.OHAdmin) return window.OHAdmin.mount();
       var s = document.createElement('script');
-      s.src = 'admin.js?v=3';
+      s.src = 'admin.js?v=4';
       s.onload = function () { window.OHAdmin.mount(); };
       document.body.appendChild(s);
     };

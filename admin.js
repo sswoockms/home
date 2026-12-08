@@ -2,6 +2,8 @@
   'use strict';
 
   var SKIP = { admin: 1, remote: 1 };
+  var ENC_INLINE = 16 * 1024;
+  var SAVE_LIMIT = 60 * 1024;
   var ORDER = ['title', 'home', 'logo', 'illust', 'menu', 'owner', 'works', 'oc', 'pair', 'log', 'guest',
                'calendar', 'music', 'colors', 'bgImage', 'mobileWidth'];
   var TAB_NAME = {
@@ -343,22 +345,30 @@
     var box = h('div', { class: 'oha-group' }, [h('div', { class: 'oha-gt', text: '로그 본문 잠금' })]);
     var pw = h('input', { class: 'oha-in', type: 'text', placeholder: '비밀번호', autocomplete: 'off', style: 'max-width:220px' });
     var bad = function (e) { toast(e && e.message ? e.message : '비밀번호가 올바르지 않아요.', true); };
-    if (obj.enc) {
-      box.appendChild(h('p', { class: 'oha-note', text: '잠긴 로그예요 (약 ' + Math.ceil(obj.enc.data.length / 1024) + 'KB). 내용을 고치려면 비밀번호로 열어 주세요.' }));
+    if (obj.enc || obj.encSrc) {
+      box.appendChild(h('p', { class: 'oha-note', text: obj.enc
+        ? '잠긴 로그예요 (약 ' + Math.ceil(obj.enc.data.length / 1024) + 'KB). 내용을 고치려면 비밀번호로 열어 주세요.'
+        : '잠긴 로그예요 (본문은 별도 파일: ' + obj.encSrc + '). 내용을 고치려면 비밀번호로 열어 주세요.' }));
       var open = h('button', { class: 'oha-btn', type: 'button', text: '비밀번호로 열기' });
       open.onclick = function () {
         if (!pw.value) return toast('비밀번호를 적어 주세요.', true);
-        window.LOCK.decrypt(obj.enc, pw.value).then(function (text) {
-          var data = JSON.parse(text);
-          obj.raw = data.raw || ''; if (data.html) obj.html = data.html;
-          delete obj.enc; touch(); redraw();
-          toast('열었어요. 고친 뒤 다시 잠가 주세요.');
-        }).catch(function () { bad(); });
+        var got = obj.enc ? Promise.resolve(obj.enc) : fetch(obj.encSrc).then(function (r) {
+          if (!r.ok) throw new Error('로그 파일을 불러오지 못했어요.');
+          return r.json();
+        });
+        got.then(function (enc) {
+          return window.LOCK.decrypt(enc, pw.value).then(function (text) {
+            var data = JSON.parse(text);
+            obj.raw = data.raw || ''; if (data.html) obj.html = data.html;
+            delete obj.enc; delete obj.encSrc; touch(); redraw();
+            toast('열었어요. 고친 뒤 다시 잠가 주세요.');
+          }, function () { bad(); });
+        }, bad);
       };
       var drop = h('button', { class: 'oha-btn is-bad', type: 'button', text: '잠긴 내용 지우기' });
       drop.onclick = function () {
         if (!confirm('잠긴 로그 내용을 지울까요? 되돌릴 수 없어요.')) return;
-        delete obj.enc; touch(); redraw();
+        delete obj.enc; delete obj.encSrc; touch(); redraw();
       };
       box.appendChild(h('div', { class: 'oha-img' }, [pw, open, drop]));
       return box;
@@ -386,10 +396,19 @@
       if (!obj.raw && !obj.html) return toast('잠글 내용이 없어요.', true);
       if (!window.LOCK || !window.crypto || !crypto.subtle) return toast('이 브라우저에서는 잠글 수 없어요.', true);
       lock.disabled = true;
+      lock.textContent = '잠그는 중…';
       window.LOCK.encrypt(JSON.stringify({ raw: obj.raw || '', html: obj.html || '' }), pw.value).then(function (enc) {
-        obj.enc = enc; obj.raw = ''; delete obj.html; touch(); redraw();
+        var body = JSON.stringify(enc);
+        if (body.length <= ENC_INLINE) return { enc: enc };
+        var name = 'log-' + (obj.id || 'entry') + '-' + Date.now() + '.txt';
+        var file = new File([body], name, { type: 'text/plain' });
+        return st.admin.media.upload(file, { keepOriginal: true }).then(function (r) { return { src: r.url }; });
+      }).then(function (out) {
+        delete obj.enc; delete obj.encSrc;
+        if (out.enc) obj.enc = out.enc; else obj.encSrc = out.src;
+        obj.raw = ''; delete obj.html; touch(); redraw();
         toast('잠갔어요. 비밀번호를 잊지 마세요.');
-      }).catch(function (e) { lock.disabled = false; bad(e); });
+      }).catch(function (e) { lock.disabled = false; lock.textContent = '이 로그 잠그기'; bad(e); });
     };
     box.appendChild(h('div', { class: 'oha-img', style: 'margin-top:8px' }, [pw, lock]));
     return box;
@@ -534,7 +553,7 @@
       box.innerHTML = '';
       Object.keys(obj).forEach(function (k) {
         var v = obj[k], lab = LABEL[k] || k, sub = path.concat([k]);
-        if (isLog && (k === 'enc' || k === 'html')) return;
+        if (isLog && (k === 'enc' || k === 'encSrc' || k === 'html')) return;
         if (key === 'cast' && k === 'oc') lab = '내 OC 아이디';
         if (isPrim(v)) {
           box.appendChild(h('div', { class: 'oha-row' }, [h('div', { class: 'oha-lab', text: lab }),
@@ -669,6 +688,7 @@
       [].forEach.call(nav.children, function (b) { b.classList.toggle('is-on', b.dataset.k === st.tab); });
       panel.innerHTML = '';
       if (st.tab === '__gb') return renderGuestbook(panel);
+      if (st.tab === '__img') return renderMigrate(panel);
       var path = st.path || (st.path = []);
       var node = nodeAt(path);
       if (path.length && isPrim(node)) { path = st.path = []; node = st.draft[st.tab]; }
@@ -687,8 +707,10 @@
       var sc = panel.closest('.oha-ed'); if (sc) sc.scrollTop = 0; else st.root.scrollTop = 0;
       if (st.preview) setRoute(routeFor());
     };
-    keys.concat(['__gb']).forEach(function (k) {
-      var b = h('button', { type: 'button', text: k === '__gb' ? '방명록 관리' : (TAB_NAME[k] || k) });
+    var extra = ['__gb'];
+    if (oldImages().length || st.imgMap) extra.push('__img');
+    keys.concat(extra).forEach(function (k) {
+      var b = h('button', { type: 'button', text: k === '__gb' ? '방명록 관리' : k === '__img' ? '이미지 이관' : (TAB_NAME[k] || k) });
       b.dataset.k = k; b.onclick = function () {
         st.tab = k; st.path = []; show();
         if (st.preview) setRoute(routeFor());
@@ -697,6 +719,82 @@
     });
     body.appendChild(h('div', { class: 'oha-main' }, [nav, panel]));
     show();
+  }
+
+  var OLD_HOST = 'firebasestorage.googleapis.com';
+  function oldImages() {
+    var out = {};
+    (function walk(v) {
+      if (typeof v === 'string') { if (v.indexOf(OLD_HOST) >= 0) out[v] = 1; }
+      else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k]); });
+    })(st.draft);
+    return Object.keys(out);
+  }
+  function oldName(u) {
+    try { return decodeURIComponent(new URL(u).pathname.split('/o/')[1] || '').split('/').pop(); } catch (e) { return ''; }
+  }
+  function swapImages(map) {
+    (function walk(o) {
+      Object.keys(o).forEach(function (k) {
+        var v = o[k];
+        if (typeof v === 'string' && map[v]) o[k] = map[v];
+        else if (v && typeof v === 'object') walk(v);
+      });
+    })(st.draft);
+  }
+  function downloadText(name, text) {
+    var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    var a = h('a', { href: url, download: name });
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+
+  function renderMigrate(panel) {
+    var left = oldImages();
+    var byName = {};
+    left.forEach(function (u) { byName[oldName(u)] = u; });
+    panel.appendChild(h('h2', { text: '이미지 이관 (Firebase → 나루 미디어)' }));
+    panel.appendChild(h('p', { class: 'oha-note', text: '남은 이전 이미지 ' + left.length + '장. 받아 둔 이미지 파일들을 한꺼번에 고르면, 파일 이름이 같은 이미지를 나루 미디어에 원본 그대로 올리고 주소를 바꿔 넣어요. 중간에 멈춰도 다시 고르면 남은 것만 올려요.' }));
+    var file = h('input', { type: 'file', accept: 'image/*', multiple: 'multiple', hidden: 'hidden' });
+    var pick = h('button', { class: 'oha-btn is-main', type: 'button', text: '이미지 파일 고르기' });
+    var status = h('p', { class: 'oha-note' });
+    pick.onclick = function () { file.click(); };
+    file.onchange = function () {
+      var files = [].filter.call(file.files, function (f) { return byName[f.name]; });
+      if (!files.length) return toast('이름이 맞는 파일이 없어요.', true);
+      pick.disabled = true;
+      var map = st.imgMap || (st.imgMap = {}), done = 0;
+      function finish(msg, bad) {
+        swapImages(map); touch();
+        pick.disabled = false;
+        toast(msg, bad);
+        panel.innerHTML = ''; renderMigrate(panel);
+      }
+      (function next(i) {
+        if (i >= files.length) return finish(done + '장을 옮겼어요. 저장한 뒤, 주소 목록도 내려받아 주세요.');
+        var f = files[i];
+        status.textContent = (i + 1) + ' / ' + files.length + ' 올리는 중… ' + f.name;
+        st.admin.media.upload(f, { keepOriginal: true }).then(function (r) {
+          map[byName[f.name]] = r.url; done++;
+          next(i + 1);
+        }).catch(function (e) {
+          finish(done + '장까지 옮기고 멈췄어요: ' + (e.message || e) + ' 잠시 뒤 다시 골라 주세요.', true);
+        });
+      })(0);
+    };
+    panel.appendChild(h('div', { class: 'oha-img' }, [pick, file]));
+    panel.appendChild(status);
+    if (st.imgMap && Object.keys(st.imgMap).length) {
+      var dl = h('button', { class: 'oha-btn', type: 'button', text: '주소 목록 내려받기 (image-map.json)' });
+      dl.onclick = function () { downloadText('image-map.json', JSON.stringify(st.imgMap, null, 2)); };
+      panel.appendChild(h('p', { class: 'oha-note', text: '옮긴 주소 ' + Object.keys(st.imgMap).length + '개. 이 목록을 주시면 data.js 기본값에도 반영할 수 있어요.' }));
+      panel.appendChild(dl);
+    }
+    if (left.length) {
+      var ul = h('ul', { class: 'oha-note' });
+      left.forEach(function (u) { ul.appendChild(h('li', { text: oldName(u) })); });
+      panel.appendChild(ul);
+    }
   }
 
   function renderGuestbook(panel) {
@@ -749,6 +847,15 @@
     var btn = $('#oha-save'); btn.disabled = true; btn.textContent = '저장 중…';
     var data = clone(st.draft); Object.keys(SKIP).forEach(function (k) { delete data[k]; });
     var json = JSON.stringify(data);
+    var size = new Blob([json]).size;
+    if (size > SAVE_LIMIT) {
+      var big = Object.keys(data).map(function (k) { return [k, new Blob([JSON.stringify(data[k])]).size]; })
+        .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3)
+        .map(function (x) { return (TAB_NAME[x[0]] || x[0]) + ' ' + Math.ceil(x[1] / 1024) + 'KB'; }).join(', ');
+      btn.disabled = false; btn.textContent = '임시 저장';
+      return toast('저장 용량(' + Math.ceil(size / 1024) + 'KB)이 나루 한도 60KB를 넘어요. 큰 곳: ' + big +
+        '. 열어 둔 로그가 있으면 다시 잠근 뒤 저장해 주세요.', true);
+    }
     var rev = Date.now();
     st.admin.collection('config').set('site', { json: json, rev: rev }).then(function () {
       try { localStorage.setItem('site-override-v1', JSON.stringify({ rev: rev, data: data })); } catch (e) {}

@@ -126,7 +126,7 @@ window.SITE = {
     ]
   },
   "illust": {
-    "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792143051350-Nya________.png?alt=media&token=26e04364-ab73-4dda-bb41-3cea079138ac",
+    "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-19be-7000-99ae-6fcd89e4ee08.png",
     "frame": true,
     "shadow": true,
     "size": 600
@@ -216,7 +216,7 @@ window.SITE = {
         "date": "26.12.03~26.12.04",
         "system": "COC",
         "desc": "",
-        "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1796615356849-_____2026-12-07_124858.png?alt=media&token=379430f2-7acd-4bf1-a168-ba9f31bccb97",
+        "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-78f3-7000-99fa-edaeee23e916.png",
         "tags": [
           "CoC",
           "타이만"
@@ -226,14 +226,14 @@ window.SITE = {
             "role": "GM",
             "name": "건",
             "player": "태수",
-            "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1796615262662-df14f201065a0fee62e9b541156eedceb1183248366dc06605ccc8458cb21905.png?alt=media&token=25fb60e6-1729-4fdb-a40c-99e01274c36b",
+            "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-75cf-7000-b4c6-e1fb62d64fdb.png",
             "oc": ""
           },
           {
             "role": "PL",
             "name": "베나",
             "player": "승우",
-            "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1796615277237-ca05d1c511e37a062cac4f91fe83377f9ec234017965493c4d22b3f2b19b27f4.png?alt=media&token=9056c7aa-21df-4cda-9c45-12b51ae745ec",
+            "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-778a-7000-a8c1-445df32f898b.png",
             "oc": ""
           }
         ],
@@ -257,7 +257,7 @@ window.SITE = {
         "tag": "No.01",
         "subtitle": "owner character",
         "desc": "오너 캐릭터",
-        "thumb": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792071037074-026______.png?alt=media&token=87925a6d-d672-4594-9a09-1442d575a8ab",
+        "thumb": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-f687-7000-b5f9-3f944c0ca530.png",
         "standingSize": 920,
         "color": "",
         "theme": {
@@ -266,7 +266,7 @@ window.SITE = {
         "standing": [
           {
             "label": "기본",
-            "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792071057804-___-_____-_LD____________.png?alt=media&token=3f7e6f86-c7c9-46c7-9d8b-640486ece8ae",
+            "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-f825-7000-b33b-54d4594817b8.png",
             "thumb": "img/oc/swoothumb.png"
           }
         ],
@@ -333,10 +333,10 @@ window.SITE = {
                 "en": "",
                 "columns": 0,
                 "images": [
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501342438-026______.png?alt=media&token=8fb7f883-b758-467d-8935-b70847f5a7c5",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501346035-Illustration150.png?alt=media&token=2408e151-d742-4ed1-a8a5-ed763c6663b7",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501348605-Nya________.png?alt=media&token=e675f18b-6a31-435e-a04a-39fe25317257",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501372827-__.jpg?alt=media&token=cda8da2e-ba18-4c55-b0b9-12009d13bbdb"
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-6347-7000-a8ea-1cb15ccaadd9.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-6542-7000-be49-b07103a9d0c9.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-67c9-7000-b015-1749821fa701.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-69b8-7000-8c31-152e1723cd03.jpg"
                 ]
               }
             ]
@@ -350,13 +350,13 @@ window.SITE = {
         "tag": "No.02",
         "subtitle": "영웅의 피구원자",
         "desc": "동경의 끝에서 바라본 것",
-        "thumb": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792070949425-____________.png?alt=media&token=d549efe4-181e-41c1-bd8f-7e33051b3a1e",
+        "thumb": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-f33a-7000-8c59-d825b1ad5de2.png",
         "standingSize": 920,
         "color": "",
         "standing": [
           {
             "label": "기본",
-            "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1795399148856-_______2.png?alt=media&token=63cb4e76-cebe-4a5a-beae-2e2133f50aba",
+            "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-7083-7000-b733-5b4000352a10.png",
             "thumb": ""
           }
         ],
@@ -440,14 +440,14 @@ window.SITE = {
         "tag": "",
         "subtitle": "하현과 상현",
         "desc": "",
-        "thumb": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792070542148-260412____LD___-_____-____.jpg?alt=media&token=1b0983ec-01bd-426a-bf32-b70b1f57fb89",
+        "thumb": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-ec7b-7000-b214-cd1b079207f4.jpg",
         "standingSize": 0,
         "color": "",
         "standing": [
           {
             "label": "스탠딩",
-            "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792070623637-_____1.png?alt=media&token=01da3ad8-11e7-4490-ad37-e8b4de44582d",
-            "thumb": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792070643282-download20250101043643-1.png?alt=media&token=9b58a828-83b8-4398-a060-a03cab3f28b5",
+            "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-ee12-7000-a9b7-9e808c678b30.png",
+            "thumb": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-f193-7000-b7a2-19d02bf23322.png",
             "name": "아오쿠로 시노"
           }
         ],
@@ -518,13 +518,13 @@ window.SITE = {
         "tag": "",
         "subtitle": "상현과 하현",
         "desc": "",
-        "thumb": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792070537422-260412____LD___-____.jpg?alt=media&token=2391fa5e-102d-4fce-b65d-ddd7f0aa67e9",
+        "thumb": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-eaf3-7000-a1b9-e8aa67b7151c.jpg",
         "standingSize": 0,
         "color": "",
         "standing": [
           {
             "label": "스탠딩",
-            "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792070637676-_____2.png?alt=media&token=6d696b50-5582-4c2b-bcb7-5f0fb29b1715",
+            "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-efad-7000-b67c-06901b6bd47d.png",
             "thumb": ""
           }
         ],
@@ -598,7 +598,7 @@ window.SITE = {
         "id": "kshume",
         "name": "키슈미",
         "en": "K/SHU ME",
-        "thumb": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792070200206-____-____.jpg?alt=media&token=9c24fd68-6554-4a20-b91b-c81076d6ed36",
+        "thumb": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-e33d-7000-8fd0-dd701d57f1ab.jpg",
         "relation": "동경",
         "color": "",
         "theme": {
@@ -609,29 +609,29 @@ window.SITE = {
           {
             "name": "키리가야 카즈토",
             "en": "Kirigaya kazuto",
-            "thumb": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792071299983-260910_2___.png?alt=media&token=8bfd04ef-27e2-4d9a-b288-eb99f4c0f6a9",
+            "thumb": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-fa85-7000-9189-87ab7dd2bf72.png",
             "link": ""
           }
         ],
         "portraits": [
-          "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792071473596-260910_1.png?alt=media&token=2ff8de5c-4d7b-4488-8229-34b3c07e52fa",
-          "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792071475535-260910_2.png?alt=media&token=fa64d950-b676-45de-b0eb-1126671da79f"
+          "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-fc79-7000-abfc-834a8d8e4baa.png",
+          "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-ffab-7000-9d21-f01eda6cbc8f.png"
         ],
         "standingSize": 860,
         "standings": [
           {
             "label": "기본",
-            "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1795399246896-_______2.png?alt=media&token=794b2b63-c874-4057-b652-4bd5a03ecb36",
+            "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-72c5-7000-aab6-484a873933f4.png",
             "size": 0,
             "script": ""
           },
           {
             "label": "교복",
-            "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792833539709-__1401_20261023185008.png?alt=media&token=b5642bb0-b9cf-486d-bb3e-e445c6d56261"
+            "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-1ba1-7000-9620-815153036aa8.png"
           },
           {
             "label": "제복",
-            "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792071492732-KakaoTalk_20261001_162457189_02.png?alt=media&token=ee8c3549-efd5-45c4-afe3-48b567a8257f",
+            "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-01a1-7000-a446-1d6b1433c4c6.png",
             "size": 900
           }
         ],
@@ -701,23 +701,23 @@ window.SITE = {
                 "en": "",
                 "columns": 0,
                 "images": [
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501195266-_______.jpg?alt=media&token=fd48c99b-e340-4bac-a5a7-3391c1ebeb9a",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501208116-_______2____.png?alt=media&token=81dcb6e2-fffa-4aab-9265-072a2f682cac",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501199065-___1027.png?alt=media&token=a2bad2c5-f4e3-43d4-ab50-838595810f25",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501201985-___-___1.jpg?alt=media&token=bb23f360-4828-4fb9-a653-1ac351b94f25",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501204825-____259.png?alt=media&token=10ea2391-5944-49ee-be8f-47071dca4b7d",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501211531-_____20261012_4__1_.png?alt=media&token=5f223c04-c5fa-46c9-9eba-80d4218079e0",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501227646-___.jpg?alt=media&token=11d05408-ed5f-4248-b0ea-9abd4b6f7adb",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501229789-____2____.jpg?alt=media&token=989c6d47-33b9-4c2d-a24f-08c66ff0b67f",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501232816-_____nya_.png?alt=media&token=48efc9e4-1a0f-4189-8479-4b20bf62d46c",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501236038-14.png?alt=media&token=afe6ac2a-67a3-4d78-b707-f06570329c15",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501243991-20260916-4.png?alt=media&token=43a60b7f-6bff-40b2-be26-20a4c8e9e34a",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501245929-20260916-5__2_.png?alt=media&token=a8ad878d-c517-48b8-9608-5787c353b94b",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501250603-___.png?alt=media&token=84249143-85f6-449e-b837-3ac9a16a90be",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501253646-halloween__1_.gif?alt=media&token=cf27af46-6010-4585-a912-159122e502f4",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501257305-____________.png?alt=media&token=37953b5c-b7e3-4462-a481-7e0cd83ef754",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501260859-____2_____.png?alt=media&token=6b706f81-fe25-4ccd-aa41-c1ef503a3996",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501271510-_______.png?alt=media&token=3993eb48-ecec-4914-9a7c-ac17b285f2b4"
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-37a7-7000-8048-56d2058c3976.jpg",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-42d3-7000-b44f-ddfdf11addec.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-396e-7000-b678-f74a93bf5962.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-3c40-7000-97f6-4a3dcd2f4d1f.jpg",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-3fb2-7000-b651-cf5b33ccd317.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-457a-7000-b246-27a67bac2b45.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-476f-7000-b38b-29e3bd30828a.jpg",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-4b16-7000-aa26-c8dea881e0e1.jpg",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-4de5-7000-918a-78e1304ffd8b.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-4f7d-7000-a3de-85c9247c9611.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-51a0-7000-9645-9d52c69ff5a6.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-533c-7000-b055-8ec4b1a9cee9.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-54d3-7000-80e1-3aa8b71725d9.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-5789-7000-b7a0-7b7058aead24.gif",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-5bac-7000-bc0e-0229f61808df.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-5fe0-7000-aae0-bf1613698c14.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-61c7-7000-a28f-844c6602660b.png"
                 ]
               },
               {
@@ -725,11 +725,11 @@ window.SITE = {
                 "en": "",
                 "columns": 3,
                 "images": [
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501040905-20261003-4__1_.png?alt=media&token=2ebfa3b6-ce48-462a-a52f-2c0a4930e76a",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501048209-20261009.png?alt=media&token=d43b259d-fff2-4c2a-8e91-df9c635bc1fb",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501068854-________________.png?alt=media&token=a17aca7c-22e4-4b4e-8d4e-be15085790e1",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501144417-20261014.png?alt=media&token=68814e5b-6ff7-4c39-9cf3-3c8f5cf7c522",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501149228-____2.png?alt=media&token=7bc1cff6-d23d-498a-ba6d-738506bbf275"
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-1d17-7000-84a7-23306bbfa381.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-1f74-7000-b159-a6e68ee4992e.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-21a5-7000-8c48-1edf289a0617.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-2f2d-7000-8a43-69c852c8f061.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-30ca-7000-91ce-259fa4202ba0.png"
                 ]
               },
               {
@@ -737,9 +737,9 @@ window.SITE = {
                 "en": "",
                 "columns": 3,
                 "images": [
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501128530-_____20261109__1_.png?alt=media&token=b111bbab-546b-49af-852a-9aeaedd3a683",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501132965-_____20261110.png?alt=media&token=92327e9c-4f70-4b47-b74e-c0922ec7e6f1",
-                  "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794501135816-__7____.png?alt=media&token=94251212-2f65-494a-b26f-e93746e0c6f9"
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-2598-7000-ad2f-49ca873217fa.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-29ee-7000-b5a2-81826a7045b3.png",
+                  "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-2d0d-7000-902d-3c0fd8408f99.png"
                 ]
               }
             ]
@@ -750,7 +750,7 @@ window.SITE = {
         "id": "aokuro",
         "name": "아오쿠로",
         "en": "AOKURO",
-        "thumb": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792070223442-_____2.jpg?alt=media&token=130d3c28-ab0f-478e-99ac-ba595b2ccb18",
+        "thumb": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-e60c-7000-b99d-be66520f58e3.jpg",
         "relation": "거울",
         "members": [
           "aosinon",
@@ -760,7 +760,7 @@ window.SITE = {
           "",
           ""
         ],
-        "standing": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792070376739-IMG_0125__1_.png?alt=media&token=144856ac-1a2d-4970-bb5b-e924fbae985a",
+        "standing": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25438-e979-7000-8173-0446052e73cb.png",
         "script": "",
         "desc": "가려진 달의 뒷면은 바깥쪽일까?",
         "stamp": {
@@ -804,31 +804,31 @@ window.SITE = {
                 "columns": 3,
                 "images": [
                   {
-                    "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792115053148-63___1.png?alt=media&token=f221dc55-478a-4950-b8c5-7bb5509b0e76",
+                    "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-15ce-7000-ab71-36e1ca1a15d8.png",
                     "caption": "ⓒ뵐님"
                   },
                   {
-                    "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792113860643-_____md_2_.png?alt=media&token=76d4c28d-edad-42a5-b84e-c0ba100e37dc",
+                    "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-0906-7000-acb0-70e9ecbb65a7.png",
                     "caption": "ⓒ흑충님"
                   },
                   {
-                    "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792113893181-20250223_1.png?alt=media&token=dd1ce597-e347-48dd-a336-392461aca835",
+                    "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-0b15-7000-bb58-2e6bfe718ac1.png",
                     "caption": "ⓒ두쓰님"
                   },
                   {
-                    "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792113912159-IMG_6173.png?alt=media&token=8ed321a3-da9e-4253-acd5-656569becbc9",
+                    "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-0d0f-7000-8490-6065178a6251.png",
                     "caption": "ⓒ띠용이님"
                   },
                   {
-                    "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792113921397-260412____LD__.jpg?alt=media&token=0852ef43-5f8e-44f0-a71c-2a735bd2c617",
+                    "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-0f13-7000-9647-cf1b4cfcf7ee.jpg",
                     "caption": "ⓒ엔영님"
                   },
                   {
-                    "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792113943770-_____.png?alt=media&token=9cb3db67-27c9-466c-b5af-91278978b31b",
+                    "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-11cc-7000-8599-0e67c62c9296.png",
                     "caption": "ⓒ행지님"
                   },
                   {
-                    "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792113972292-4.png?alt=media&token=10b42045-f8de-45ca-9300-997a61d0d139",
+                    "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-140a-7000-b0e0-275c15ade745.png",
                     "caption": "유엘님"
                   }
                 ]
@@ -843,7 +843,7 @@ window.SITE = {
     "title": "Owner",
     "subtitle": "About the owner",
     "profile": {
-      "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1792072573046-026______.png?alt=media&token=ad12e1b1-f63d-42b4-b9b6-6e356d9f86d1",
+      "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-070b-7000-b279-f8aaf7c51ab1.png",
       "shape": "circle",
       "name": "승우",
       "en": "swoonqx",
@@ -921,7 +921,7 @@ window.SITE = {
           "items": [
             {
               "name": "mine",
-              "image": "https://firebasestorage.googleapis.com/v0/b/myhome-8854d.firebasestorage.app/o/uploads%2F1794534267779-mirikkan_banner_200.png?alt=media&token=810fdf6b-334f-49d7-976a-4de30424f100",
+              "image": "https://media.naru.pub/01a13827-398e-7760-9fb8-1d9b8f59bf6c/01a25439-6ed5-7000-ac68-ef78de3edd5a.png",
               "link": "https://swoonqxhome.vercel.app/"
             },
             {
